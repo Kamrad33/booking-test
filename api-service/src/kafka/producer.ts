@@ -25,7 +25,7 @@ export const publishBookingCreated = async (booking: {
     reservationTime: string;
 }): Promise<void> => {
     const producer = await getKafkaProducer();
-
+    
     await producer.send({
         topic: 'booking.events',
         messages: [
@@ -44,12 +44,13 @@ export const publishBookingCreated = async (booking: {
         ],
     });
 
-    console.log(`Published BookingCreated event for booking ${booking.id}`);
+    console.log(`BookingCreated event | bookingId: ${booking.id}`);
 };
 
 export const disconnectKafka = async (): Promise<void> => {
     if (producer) {
         await producer.disconnect();
+
         producer = null;
     }
 };

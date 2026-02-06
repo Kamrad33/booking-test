@@ -8,26 +8,22 @@ export const bookingService = {
             restaurantId,
             guestCount,
             reservationDate,
+            reservationTime,
         } = requset;
-
-        const dateTime = new Date(reservationDate);
-        const date = dateTime.toISOString().split('T')[0];
-        const time = dateTime.toTimeString().split(' ')[0];
-        console.log(date, time);
         
         const booking = await bookingRepository.create({
             restaurantId,
             guestCount,
-            reservationDate: date,
-            reservationTime: time,
+            reservationDate,
+            reservationTime,
         });
 
         await publishBookingCreated({
             id: booking.id,
             restaurantId: booking.restaurantId,
             guestCount: booking.guestCount,
-            reservationDate: date,
-            reservationTime: time,
+            reservationDate,
+            reservationTime,
         });
 
         return {

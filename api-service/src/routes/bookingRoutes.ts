@@ -1,14 +1,8 @@
 import { Router, Request, Response } from 'express';
-import { z } from 'zod';
 import { bookingService } from '../services/bookingService';
+import { CreateBookingSchema } from '../types/booking';
 
 const router = Router();
-
-const createBookingSchema = z.object({
-    restaurantId: z.string().uuid(),
-    guestCount: z.number().int().positive(),
-    reservationDate: z.string().datetime(),
-});
 
 /**
  * POST /bookings
@@ -16,12 +10,10 @@ const createBookingSchema = z.object({
 router.post('/', async (req: Request, res: Response) => {
     //TODO http handler
     try {
-        const validationResult = createBookingSchema.safeParse(req.body);
+        const validationResult = CreateBookingSchema.safeDecode(req.body);
 
         // TODO Error middleware
         if (!validationResult.success) {
-            console.log(validationResult.error.message);
-            
             return res
                 .status(400)
                 .json({
@@ -42,12 +34,12 @@ router.post('/', async (req: Request, res: Response) => {
                 },
             });
     } catch (error) {
-            console.error('Error creating booking:', error);
+        console.error('Error creating booking:', error);
 
-            res.status(500).json({ 
-                error: 'Failed to create booking',
-                message: error instanceof Error ? error.message : 'Unknown error'
-            });
+        res.status(500).json({ 
+            error: 'Failed to create booking',
+            message: error instanceof Error ? error.message : 'Unknown error'
+        });
     }
 });
 

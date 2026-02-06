@@ -1,21 +1,27 @@
+import z from 'zod';
+
 export type BookingStatus = 'CREATED' | 'CHECKING_AVAILABILITY' | 'CONFIRMED' | 'REJECTED';
 
 export interface IBooking {
     id: string;
     restaurantId: string;
-    tableId: string;
+    tableId: string | null;
     guestCount: number;
-    reservationData: Date;
+    reservationDate: string;
+    reservationTime: string;
     status: BookingStatus;
-    createdTimestamp: number;
-    updatedTimestamp: number;
-};
-
-export interface CreateBookingRequest {
-    restaurantId: string;
-    guestCount: number;
-    reservationDate: string; // ISO string
+    createdAt: Date;
+    updatedAt: Date;
 }
+
+export const CreateBookingSchema = z.object({
+    restaurantId: z.uuid(),
+    guestCount: z.number().int().positive(),
+    reservationDate: z.iso.date(),
+    reservationTime: z.iso.time(),
+});
+
+export type CreateBookingRequest = z.infer<typeof CreateBookingSchema>;
 
 export interface CreateBookingResponse {
     bookingId: string;

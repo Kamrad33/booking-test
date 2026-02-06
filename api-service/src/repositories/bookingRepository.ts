@@ -32,13 +32,21 @@ export const bookingRepository = {
             bookingData.reservationTime,
             'CREATED' as BookingStatus
         ];
-
-        console.log(values);
         
-
         const result = await pool.query(query, values);
+        const row = result.rows[0];
 
-        return result.rows[0];
+        return {
+            id: row.id,
+            restaurantId: row.restaurant_id,
+            tableId: row.table_id,
+            guestCount: row.guest_count,
+            reservationDate: row.reservation_date,
+            reservationTime: row.reservation_time,
+            status: row.status,
+            createdAt: row.created_at,
+            updatedAt: row.updated_at
+        };
     },
 
     async findById(id: string): Promise<IBooking | null> {
@@ -70,6 +78,7 @@ export const bookingRepository = {
                 AND reservation_time = $3
                 ADN status = 'CONFIRMED'
         `;
+
         const result = await pool.query(query, [restaurantId, date, time]);
 
         return result.rows;
