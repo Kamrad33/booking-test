@@ -1,4 +1,4 @@
-import { publishBookingRejected } from '../kafka/producer';
+import { publishBookingConfirmed, publishBookingRejected } from '../kafka/producer';
 import { bookingRepository } from '../repositories/bookingRepository';
 import { tableRepository } from '../repositories/tableRepository';
 import { BookingCreatedEvent } from '../types/events';
@@ -23,6 +23,13 @@ export const bookingService = {
                 const selectedTable = freeTables[0];
 
                 await bookingRepository.assignTable(event.bookingId, selectedTable.id);
+
+                await publishBookingConfirmed({
+                    bookingId: event.bookingId,
+                    tableId: selectedTable.id,
+                    tableNumber: selectedTable.tableNumber,
+                    seatCount: selectedTable.seatCount
+                });
             } else {
                 await bookingRepository.updateStatus(event.bookingId, 'REJECTED');
 

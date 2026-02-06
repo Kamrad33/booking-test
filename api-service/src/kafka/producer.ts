@@ -2,7 +2,7 @@ import { Kafka, Producer } from 'kafkajs';
 
 const kafka = new Kafka({
     clientId: 'api-service',
-    brokers: [process.env.KAFKA_BROKERS || 'localhost: 29092'],
+    brokers: [process.env.KAFKA_BROKERS || 'localhost:29092'],
 });
 
 let producer: Producer | null = null;

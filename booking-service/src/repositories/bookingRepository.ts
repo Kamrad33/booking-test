@@ -56,7 +56,7 @@ export const bookingRepository = {
                 tables.table_number,
                 tables.seat_count
             FROM bookings
-            LEFT JOIN restaurants ON bookings.restaurant_id = restaurant.id
+            LEFT JOIN restaurants ON bookings.restaurant_id = restaurants.id
             LEFT JOIN tables ON bookings.table_id = tables.id
             WHERE bookings.id = $1
         `;

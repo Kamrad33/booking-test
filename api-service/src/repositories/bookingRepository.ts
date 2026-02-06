@@ -74,9 +74,9 @@ export const bookingRepository = {
         const query = `
             SELECT * FROM bookings
             WHERE restaurant_id = $1
-                AND reservation_date $2
+                AND reservation_date = $2
                 AND reservation_time = $3
-                ADN status = 'CONFIRMED'
+                AND status = 'CONFIRMED'
         `;
 
         const result = await pool.query(query, [restaurantId, date, time]);
