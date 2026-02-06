@@ -1,0 +1,50 @@
+import { publishBookingRejected } from '../kafka/producer';
+import { bookingRepository } from '../repositories/bookingRepository';
+import { tableRepository } from '../repositories/tableRepository';
+import { BookingCreatedEvent } from '../types/events';
+
+export const bookingService = {
+    async createBooking(event: BookingCreatedEvent): Promise<void> {
+        // TODO LOG
+        try {
+            // обновление статуса на CHECKING_AVAILABILITY
+            await bookingRepository.updateStatus(event.bookingId, 'CHECKING_AVAILABILITY');
+            
+            // поиск свободных столов
+            const freeTables = await tableRepository.findFreeTables(
+                event.restaurantId,
+                event.guestCount,
+                event.reservationDate,
+                event.reservationTime
+            );
+
+            // подтвержднеие если есть свободный отклоняем если нет
+            if (freeTables.length > 0) {
+                const selectedTable = freeTables[0];
+
+                await bookingRepository.assignTable(event.bookingId, selectedTable.id);
+            } else {
+                await bookingRepository.updateStatus(event.bookingId, 'REJECTED');
+
+                await publishBookingRejected({
+                    bookingId: event.bookingId,
+                    reason: 'Нет свободных столов на это время'
+                });
+            }
+        } catch (error) {
+            console.error(`Error processing booking ${event.bookingId}:`, error);
+      
+            // В случае ошибки отклоняем бронь
+            try {
+                await bookingRepository.updateStatus(event.bookingId, 'REJECTED');
+
+                await publishBookingRejected({
+                    bookingId: event.bookingId,
+                    reason: 'Серверная ошибка во время обновления'
+                });
+            } catch (fallbackError) {
+                console.error('Fallback error:', fallbackError);
+            }
+        }
+    }
+};
