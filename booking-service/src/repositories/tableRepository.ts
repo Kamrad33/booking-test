@@ -18,7 +18,7 @@ export const tableRepository = {
                 WHERE b.table_id = t.id
                     AND b.reservation_date = $3
                     AND b.reservation_time = $4
-                    AND b.status = 'CONFIRMED'
+                    AND b.status != 'REJECTED'
                 )
             ORDER BY t.seat_count ASC
         `;

@@ -1,12 +1,13 @@
 import { Pool } from 'pg';
+import { DB_HOST, DB_NAME, DB_PASSWORD, DB_PORT, DB_USER } from './template-env-constants';
 
 
 export const pool = new Pool({
-    host: process.env.DB_HOST || 'localhost',
-    port: parseInt(process.env.DB_PORT || '5432'),
-    database: process.env.DB_NAME || 'booking_db',
-    user: process.env.DB_USER || 'postgres',
-    password: process.env.DB_PASSWORD || 'postgres123',
+    host: DB_HOST,
+    port: parseInt(DB_PORT),
+    database: DB_NAME,
+    user: DB_USER,
+    password: DB_PASSWORD,
     max: 20,
     idleTimeoutMillis: 30000,
     connectionTimeoutMillis: 2000,

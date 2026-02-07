@@ -17,19 +17,29 @@ export const bookingService = {
                 event.reservationDate,
                 event.reservationTime
             );
-
+            
             // подтвержднеие если есть свободный отклоняем если нет
             if (freeTables.length > 0) {
                 const selectedTable = freeTables[0];
 
-                await bookingRepository.assignTable(event.bookingId, selectedTable.id);
+                const isAssigned = await bookingRepository.assignTable(event.bookingId, selectedTable.id);
 
-                await publishBookingConfirmed({
-                    bookingId: event.bookingId,
-                    tableId: selectedTable.id,
-                    tableNumber: selectedTable.tableNumber,
-                    seatCount: selectedTable.seatCount
-                });
+                if (isAssigned) {
+                    await publishBookingConfirmed({
+                        bookingId: event.bookingId,
+                        tableId: selectedTable.id,
+                        tableNumber: selectedTable.tableNumber,
+                        seatCount: selectedTable.seatCount
+                    });
+                } else {
+                    // Стол уже был занят другим бронированием
+                    await bookingRepository.updateStatus(event.bookingId, 'REJECTED');
+
+                    await publishBookingRejected({
+                        bookingId: event.bookingId,
+                        reason: 'Стол уже занят другим бронированием'
+                    });
+                }
             } else {
                 await bookingRepository.updateStatus(event.bookingId, 'REJECTED');
 

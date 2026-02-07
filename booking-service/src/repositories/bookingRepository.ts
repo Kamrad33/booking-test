@@ -20,14 +20,18 @@ export const bookingRepository = {
         await pool.query(query, [status, id]);
     },
 
-    async assignTable(bookingId: string, tableId: string): Promise<void> {
+    async assignTable(bookingId: string, tableId: string): Promise<boolean> {
         const query = `
             UPDATE bookings 
             SET table_id = $1, status = 'CONFIRMED', updated_at = NOW()
             WHERE id = $2
+                AND table_id IS NULL
+                AND status != 'REJECTED'
         `;
 
-        await pool.query(query, [tableId, bookingId]);
+        const result = await pool.query(query, [tableId, bookingId]);
+
+        return (result.rowCount || 0) > 0;
     },
 
     async getConfirmedBookingsForTime(
