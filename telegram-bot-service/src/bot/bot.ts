@@ -24,9 +24,21 @@ bot.catch((err) => {
 });
 
 export const startBot = async (): Promise<void> => {
-    await bot.start();
+    try {
+        bot.start({
+            drop_pending_updates: true,
+            allowed_updates: ['message', 'callback_query'],
+            onStart: (info) => {
+                console.log(`🤖 Bot @${info.username} started successfully`);
+            }
+        });
 
-    console.log('🤖 Telegram Bot started successfully');
+        return Promise.resolve();
+    } catch (error) {
+        console.error('ERROR | startBot | ', error);
+
+        throw error;
+    }
 };
 
 export const stopBot = async (): Promise<void> => {

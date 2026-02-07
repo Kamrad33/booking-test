@@ -8,7 +8,6 @@ export const initCallbackHandlers = (bot: any) => {
     bot.callbackQuery(/^restaurant_(.+)$/, async (ctx: Context) => {
         const restaurantId = ctx.match![1];
         const chatId = ctx.chat?.id;
-        console.log('CALLBACK');
         
         if (!chatId) return;
 
