@@ -3,13 +3,13 @@ import { bookingRepository } from '../repositories/bookingRepository';
 import { CreateBookingRequest, CreateBookingResponse } from '../types/booking';
 
 export const bookingService = {
-    async createBooking(requset: CreateBookingRequest): Promise<CreateBookingResponse> {
+    async createBooking(request: CreateBookingRequest): Promise<CreateBookingResponse> {
         const {
             restaurantId,
             guestCount,
             reservationDate,
             reservationTime,
-        } = requset;
+        } = request;
         
         const booking = await bookingRepository.create({
             restaurantId,

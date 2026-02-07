@@ -24,14 +24,13 @@ router.post('/', async (req: Request, res: Response) => {
 
         const bookingData = validationResult.data;
 
-        const result = await bookingService.createBooking(bookingData);
+        const booking = await bookingService.createBooking(bookingData);
 
         res
-            .status(200)
+            .status(201)
             .json({
-                body: {
-                    result,
-                },
+                status: 201,
+                body: { booking },
             });
     } catch (error) {
         console.error('Error creating booking:', error);
