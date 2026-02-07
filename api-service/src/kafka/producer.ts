@@ -1,8 +1,9 @@
 import { Kafka, Producer } from 'kafkajs';
+import { KAFKA_BROKERS } from '../config/template-env-constants';
 
 const kafka = new Kafka({
     clientId: 'api-service',
-    brokers: [process.env.KAFKA_BROKERS || 'localhost:29092'],
+    brokers: [KAFKA_BROKERS],
 });
 
 let producer: Producer | null = null;
