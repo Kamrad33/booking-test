@@ -29,8 +29,22 @@ export const tableRepository = {
             date,
             time
         ]);
+
+        let tables: ITable[] = [];
+
+        if (!!result.rows) {
+            tables = result.rows.map((table) => {
+                return {
+                    id: table.id,
+                    restaurantId: table.restaurant_id,
+                    tableNumber: table.table_number,
+                    seatCount: table.seat_count,
+                    createdAt: table.created_at,
+                }
+            })
+        }
         
-        return result.rows;
+        return tables;
     },
 
     async getTableById(id: string): Promise<ITable | null> {

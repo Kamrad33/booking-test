@@ -51,8 +51,8 @@ export const startKafkaConsumer = async (): Promise<void> => {
                         chatId,
                         `✅ *Ваше бронирование подтверждено!*\n\n` +
                         `Номер брони: \`${event.bookingId}\`\n` +
-                        `Столик: ${event.tableNumber}\n` +
-                        `Мест: ${event.seatCount}\n\n` +
+                        `Столик №: ${event.tableNumber}\n` +
+                        `Кол-во мест: ${event.seatCount}\n\n` +
                         `Ждем вас в указанное время!`,
                         { parse_mode: 'Markdown' }
                     );

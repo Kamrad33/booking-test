@@ -21,7 +21,7 @@ export const bookingService = {
             // подтвержднеие если есть свободный отклоняем если нет
             if (freeTables.length > 0) {
                 const selectedTable = freeTables[0];
-
+                
                 const isAssigned = await bookingRepository.assignTable(event.bookingId, selectedTable.id);
 
                 if (isAssigned) {

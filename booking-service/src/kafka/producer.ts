@@ -22,24 +22,24 @@ export const publishBookingConfirmed = async (data: {
     tableNumber: string;
     seatCount: number;
 }): Promise<void> => {
-  const producer = await getKafkaProducer();
-  
-  await producer.send({
-    topic: 'booking.events',
-    messages: [
-        {
-            key: data.bookingId,
-            value: JSON.stringify({
-                event: 'BookingConfirmed',
-                bookingId: data.bookingId,
-                tableId: data.tableId,
-                tableNumber: data.tableNumber,
-                seatCount: data.seatCount,
-                timestamp: new Date().toISOString()
-            }),
-        },
-    ],
-  });
+    const producer = await getKafkaProducer();
+    
+    await producer.send({
+        topic: 'booking.events',
+        messages: [
+            {
+                key: data.bookingId,
+                value: JSON.stringify({
+                    event: 'BookingConfirmed',
+                    bookingId: data.bookingId,
+                    tableId: data.tableId,
+                    tableNumber: data.tableNumber,
+                    seatCount: data.seatCount,
+                    timestamp: new Date().toISOString()
+                }),
+            },
+        ],
+    });
 };
 
 export const publishBookingRejected = async (data: {
