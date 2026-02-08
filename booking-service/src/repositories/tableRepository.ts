@@ -5,8 +5,8 @@ export const tableRepository = {
     async findFreeTables(
         restaurantId: string,
         seatCount: number,
-        date: string,
-        time: string,
+        reservationStart: string,
+        reservationEnd: string,
     ): Promise<ITable[]> {
         const query = `
             SELECT t.*
@@ -14,20 +14,28 @@ export const tableRepository = {
             WHERE t.restaurant_id = $1
                 AND t.seat_count >= $2
                 AND NOT EXISTS (
-                SELECT 1 FROM bookings b
-                WHERE b.table_id = t.id
-                    AND b.reservation_date = $3
-                    AND b.reservation_time = $4
-                    AND b.status != 'REJECTED'
+                    SELECT 1 FROM bookings b
+                    WHERE b.table_id = t.id
+                        AND b.status IN ('CHECKING_AVAILABILITY', 'CONFIRMED')
+                        AND (b.reservation_start, b.reservation_end) OVERLAPS ($3::timestamp, $4::timestamp)
+                )
+                AND NOT EXISTS (
+                    SELECT 1 FROM bookings b
+                    WHERE b.table_id IS NULL
+                        AND b.restaurant_id = $1
+                        AND b.status IN ('CHECKING_AVAILABILITY', 'CONFIRMED')
+                        AND b.guest_count <= t.seat_count
+                        AND (b.reservation_start, b.reservation_end) OVERLAPS ($3::timestamp, $4::timestamp)
                 )
             ORDER BY t.seat_count ASC
         `;
+        console.log('reservationStart', reservationStart, reservationEnd);
         
         const result = await pool.query(query, [
             restaurantId,
             seatCount,
-            date,
-            time
+            reservationStart,
+            reservationEnd
         ]);
 
         let tables: ITable[] = [];

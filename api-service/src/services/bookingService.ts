@@ -7,23 +7,37 @@ export const bookingService = {
         const {
             restaurantId,
             guestCount,
-            reservationDate,
-            reservationTime,
+            reservationStart,
+            reservationEnd,
         } = request;
+
+        console.log(request);
         
+        
+        // TODO заглушка, по умолчанию + 2 часа от старта
+        // POSTGRESS всё равно отправит как UTC +3
+        const startDate = new Date(reservationStart);
+        const defaultEndDate = new Date(startDate.getTime() + 2 * 60 * 60 * 1000);
+        const endDate = reservationEnd ? new Date(reservationEnd) : defaultEndDate;
+
+        // TODO атомарность через транзакции
         const booking = await bookingRepository.create({
             restaurantId,
             guestCount,
-            reservationDate,
-            reservationTime,
+            reservationStart: startDate,
+            reservationEnd: endDate,
         });
+        
 
+        console.log(startDate, endDate, '  ', defaultEndDate);
+        console.log(booking);
+        
         await publishBookingCreated({
-            id: booking.id,
+            bookingId: booking.id,
             restaurantId: booking.restaurantId,
             guestCount: booking.guestCount,
-            reservationDate,
-            reservationTime,
+            reservationStart: booking.reservationStart,
+            reservationEnd: booking.reservationEnd,
         });
 
         return {

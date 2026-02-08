@@ -1,16 +1,19 @@
 export type BookingStatus = 'CREATED' | 'CHECKING_AVAILABILITY' | 'CONFIRMED' | 'REJECTED';
 
-export interface Restaurant {
-  id: string;
-  name: string;
-  description?: string;
+export interface IRestaurant {
+    id: string;
+    name: string;
+    description?: string;
+    openTime: string;
+    closeTime: string;
+    createdAt: Date;
 }
 
 export interface CreateBookingRequest {
     restaurantId: string;
     guestCount: number;
-    reservationDate: string;
-    reservationTime: string;
+    reservationStart: string;
+    reservationEnd: string;
 }
 
 export interface BookingResponse {
@@ -21,9 +24,9 @@ export interface BookingResponse {
 export type BookingStep = 'START' | 'SELECT_RESTAURANT' | 'ENTER_GUESTS' | 'ENTER_DATE' | 'ENTER_TIME';
 
 export interface PaginationState {
-  page: number;
-  total: number;
-  pageSize: number;
+    page: number;
+    total: number;
+    pageSize: number;
 }
 
 export interface UserState {

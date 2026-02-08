@@ -10,8 +10,8 @@ export interface BookingCreatedEvent extends BookingEvent {
     event: 'BookingCreated',
     restaurantId: string;
     guestCount: number;
-    reservationDate: string;
-    reservationTime: string;
+    reservationStart: string;
+    reservationEnd: string;
 }
 
 export interface BookingConfirmedEvent extends BookingEvent {

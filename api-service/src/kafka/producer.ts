@@ -1,5 +1,6 @@
 import { Kafka, Producer } from 'kafkajs';
 import { KAFKA_BROKERS } from '../config/template-env-constants';
+import { BookingCreatedEvent, BookingCreatedEventDTO } from '../types/events';
 
 const kafka = new Kafka({
     clientId: 'api-service',
@@ -18,34 +19,25 @@ export const getKafkaProducer = async (): Promise<Producer> => {
     return producer;
 };
 
-export const publishBookingCreated = async (booking: {
-    id: string;
-    restaurantId: string;
-    guestCount: number;
-    reservationDate: string;
-    reservationTime: string;
-}): Promise<void> => {
+export const publishBookingCreated = async (event: BookingCreatedEventDTO): Promise<void> => {
     const producer = await getKafkaProducer();
+
+    const createEvent: BookingCreatedEvent = {
+        event: 'BookingCreated',
+        bookingId: event.bookingId,
+        restaurantId: event.restaurantId,
+        guestCount: event.guestCount,
+        reservationStart: event.reservationStart.toISOString(),
+        reservationEnd: event.reservationEnd.toISOString(), 
+        timestamp: new Date().toISOString()
+    };
     
     await producer.send({
         topic: 'booking.events',
-        messages: [
-            {
-                key: booking.id,
-                value: JSON.stringify({
-                    event: 'BookingCreated',
-                    bookingId: booking.id,
-                    restaurantId: booking.restaurantId,
-                    guestCount: booking.guestCount,
-                    reservationDate: booking.reservationDate,
-                    reservationTime: booking.reservationTime,
-                    timestamp: new Date().toISOString()
-                }),
-            },
-        ],
+        messages: [{ value: JSON.stringify(createEvent) }]
     });
 
-    console.log(`BookingCreated event | bookingId: ${booking.id}`);
+    console.log(`BookingCreated event | bookingId: ${event.bookingId}`);
 };
 
 export const disconnectKafka = async (): Promise<void> => {

@@ -3,10 +3,10 @@ export type BookingStatus = 'CREATED' | 'CHECKING_AVAILABILITY' | 'CONFIRMED' | 
 export interface IBooking {
     id: string;
     restaurantId: string;
-    tableId?: string;
+    tableId?: string | null;
     guestCount: number;
-    reservationDate: string;
-    reservationTime: string;
+    reservationStart: Date;
+    reservationEnd: Date;
     status: BookingStatus;
     createdAt: Date;
     updatedAt: Date;
@@ -24,5 +24,7 @@ export interface IRestaurant {
     id: string;
     name: string;
     description?: string;
+    openTime: string;
+    closeTime: string;
     createdAt: Date;
 }

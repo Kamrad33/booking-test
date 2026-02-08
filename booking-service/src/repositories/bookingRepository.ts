@@ -2,13 +2,13 @@ import { pool } from '../config/db';
 import { IBooking, BookingStatus } from '../types/booking';
 
 export const bookingRepository = {
-    async findById(id: string): Promise<IBooking | null> {
-        const query = 'SELECT * FROM bookings WHERE id = $1';
+    // async findById(id: string): Promise<IBooking | null> {
+    //     const query = 'SELECT * FROM bookings WHERE id = $1';
 
-        const result = await pool.query(query, [id]);
+    //     const result = await pool.query(query, [id]);
 
-        return result.rows[0] || null;
-    },
+    //     return result.rows[0] || null;
+    // },
 
     async updateStatus(id: string, status: BookingStatus): Promise<void> {
         const query = `
@@ -34,39 +34,39 @@ export const bookingRepository = {
         return (result.rowCount || 0) > 0;
     },
 
-    async getConfirmedBookingsForTime(
-        restaurantId: string, 
-        date: string, 
-        time: string
-    ): Promise<IBooking[]> {
-        const query = `
-            SELECT * FROM bookings 
-            WHERE restaurant_id = $1 
-                AND reservation_date = $2 
-                AND reservation_time = $3
-                AND status = 'CONFIRMED'
-        `;
+    // async getConfirmedBookingsForTime(
+    //     restaurantId: string, 
+    //     date: string, 
+    //     time: string
+    // ): Promise<IBooking[]> {
+    //     const query = `
+    //         SELECT * FROM bookings 
+    //         WHERE restaurant_id = $1 
+    //             AND reservation_date = $2 
+    //             AND reservation_time = $3
+    //             AND status = 'CONFIRMED'
+    //     `;
 
-        const result = await pool.query(query, [restaurantId, date, time]);
+    //     const result = await pool.query(query, [restaurantId, date, time]);
 
-        return result.rows;
-    },
+    //     return result.rows;
+    // },
 
-    async getBookingWithDetails(id: string): Promise<any> {
-        const query = `
-            SELECT
-                *,
-                restaurants.name as restaurant_name,
-                tables.table_number,
-                tables.seat_count
-            FROM bookings
-            LEFT JOIN restaurants ON bookings.restaurant_id = restaurants.id
-            LEFT JOIN tables ON bookings.table_id = tables.id
-            WHERE bookings.id = $1
-        `;
+    // async getBookingWithDetails(id: string): Promise<any> {
+    //     const query = `
+    //         SELECT
+    //             *,
+    //             restaurants.name as restaurant_name,
+    //             tables.table_number,
+    //             tables.seat_count
+    //         FROM bookings
+    //         LEFT JOIN restaurants ON bookings.restaurant_id = restaurants.id
+    //         LEFT JOIN tables ON bookings.table_id = tables.id
+    //         WHERE bookings.id = $1
+    //     `;
 
-        const result = await pool.query(query, [id]);
+    //     const result = await pool.query(query, [id]);
 
-        return result.rows[0];
-    }
+    //     return result.rows[0];
+    // }
 } 

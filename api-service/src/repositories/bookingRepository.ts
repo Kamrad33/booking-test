@@ -1,23 +1,19 @@
 import { randomUUID } from 'crypto';
-import { BookingStatus, IBooking } from '../types/booking';
+import { BookingStatus, CreateBookingDTO, IBooking } from '../types/booking';
 import { pool } from '../config/db';
 
+// TODO prisma
 export const bookingRepository = {
     // TODO отдельный интерфейс
-    async create(bookingData: {
-        restaurantId: string;
-        guestCount: number;
-        reservationDate: string;
-        reservationTime: string;
-    }): Promise<IBooking> {
+    async create(bookingData: CreateBookingDTO): Promise<IBooking> {
         const id = randomUUID();
         const query = `
             INSERT INTO bookings (
                 id,
                 restaurant_id,
                 guest_count,
-                reservation_date,
-                reservation_time,
+                reservation_start,
+                reservation_end,
                 status
             )
             VALUES ($1, $2, $3, $4, $5, $6)
@@ -28,8 +24,8 @@ export const bookingRepository = {
             id,
             bookingData.restaurantId,
             bookingData.guestCount,
-            bookingData.reservationDate,
-            bookingData.reservationTime,
+            bookingData.reservationStart,
+            bookingData.reservationEnd,
             'CREATED' as BookingStatus
         ];
         
@@ -41,8 +37,8 @@ export const bookingRepository = {
             restaurantId: row.restaurant_id,
             tableId: row.table_id,
             guestCount: row.guest_count,
-            reservationDate: row.reservation_date,
-            reservationTime: row.reservation_time,
+            reservationStart: row.reservation_start,
+            reservationEnd: row.reservation_end,
             status: row.status,
             createdAt: row.created_at,
             updatedAt: row.updated_at
@@ -56,31 +52,31 @@ export const bookingRepository = {
         return result.rows[0] || null;
     },
 
-    async updateStatus(id: string, status: BookingStatus): Promise<void> {
-        const query = `
-            UPDATE bookings
-            SET status = $1, updated_at = NOW()
-            WHERE id = $2
-        `;
+    // async updateStatus(id: string, status: BookingStatus): Promise<void> {
+    //     const query = `
+    //         UPDATE bookings
+    //         SET status = $1, updated_at = NOW()
+    //         WHERE id = $2
+    //     `;
 
-        await pool.query(query, [status, id]);
-    },
+    //     await pool.query(query, [status, id]);
+    // },
 
-    async findByRestaurantAndTime(
-        restaurantId: string,
-        date: string,
-        time: string,
-    ): Promise<IBooking[]> {
-        const query = `
-            SELECT * FROM bookings
-            WHERE restaurant_id = $1
-                AND reservation_date = $2
-                AND reservation_time = $3
-                AND status = 'CONFIRMED'
-        `;
+    // async findByRestaurantAndTime(
+    //     restaurantId: string,
+    //     date: string,
+    //     time: string,
+    // ): Promise<IBooking[]> {
+    //     const query = `
+    //         SELECT * FROM bookings
+    //         WHERE restaurant_id = $1
+    //             AND reservation_date = $2
+    //             AND reservation_time = $3
+    //             AND status = 'CONFIRMED'
+    //     `;
 
-        const result = await pool.query(query, [restaurantId, date, time]);
+    //     const result = await pool.query(query, [restaurantId, date, time]);
 
-        return result.rows;
-    },
+    //     return result.rows;
+    // },
 };

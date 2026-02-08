@@ -17,12 +17,12 @@ export const initMessageHandlers = (bot: any) => {
         // Проверяем формат даты ДД.ММ.ГГГГ
         const dateRegex = /^(\d{2})\.(\d{2})\.(\d{4})$/;
         const match = text.match(dateRegex);
-        
+
         if (!match) {
             const replyMessage =
                 '❌ Неверный формат даты.\n' +
                 'Пожалуйста, введите дату в формате ДД.ММ.ГГГГ\n' +
-                'Например: 25.12.2024';
+                'Например: 01.01.2026';
 
             await ctx.reply(replyMessage);
 

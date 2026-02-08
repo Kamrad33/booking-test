@@ -19,6 +19,7 @@ export const startKafkaConsumer = async (): Promise<void> => {
     });
 
     await consumer.connect();
+
     await consumer.subscribe({ 
         topic: 'booking.events', 
         fromBeginning: false
