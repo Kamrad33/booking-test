@@ -41,7 +41,7 @@ export const initCallbackHandlers = (bot: any) => {
 
         const replyMessage =
             '📅 *Введите дату бронирования в формате ДД.ММ.ГГГГ:*\n\n' +
-            'Например: 25.12.2024';
+            'Например: 23.02.2026';
 
         await ctx.editMessageText(
             replyMessage,
@@ -63,7 +63,7 @@ export const initCallbackHandlers = (bot: any) => {
 
         const replyMessage =
             '📅 *Введите дату бронирования в формате ДД.ММ.ГГГГ:*\n\n' +
-            'Например: 25.12.2024';
+            'Например: 23.02.2026';
 
         await ctx.editMessageText(
             replyMessage,
@@ -125,13 +125,14 @@ export const initCallbackHandlers = (bot: any) => {
     const [day, month, year] = state.reservationDate!.split('.');
     const isoDate = `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
     
-    const bookingData = {
+    const bookingData: any = {
         restaurantId: state.selectedRestaurantId,
         guestCount: state.guestCount,
-        reservationDate: `${isoDate}`,
-        reservationTime: state.reservationTime
+        reservationStart: `${isoDate}T${state.reservationTime}`,
     };
 
+    console.log('bookingData', bookingData);
+    
     await ctx.editMessageText('⏳ Идет бронирование...');
 
     try {

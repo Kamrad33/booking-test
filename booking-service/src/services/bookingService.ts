@@ -9,15 +9,14 @@ export const bookingService = {
         try {
             // обновление статуса на CHECKING_AVAILABILITY
             await bookingRepository.updateStatus(event.bookingId, 'CHECKING_AVAILABILITY');
-            // return
             // поиск свободных столов
             const freeTables = await tableRepository.findFreeTables(
+                event.bookingId,
                 event.restaurantId,
                 event.guestCount,
                 event.reservationStart,
                 event.reservationEnd
             );
-            console.log(freeTables);
             
             // подтвержднеие если есть свободный отклоняем если нет
             if (freeTables.length > 0) {

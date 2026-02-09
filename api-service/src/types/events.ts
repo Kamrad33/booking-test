@@ -10,8 +10,8 @@ export interface BookingCreatedEventDTO {
     bookingId: string;
     restaurantId: string;
     guestCount: number;
-    reservationStart: Date;
-    reservationEnd: Date;
+    reservationStart: string;
+    reservationEnd: string;
 }
 
 export interface BookingCreatedEvent extends BookingEvent {

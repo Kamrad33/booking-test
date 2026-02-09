@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { API_URL } from '../config/template-env-constants';
+import { CreateBookingRequest } from '../types/booking';
 
 // Заглушки ресторанов для тестов
 const ALL_RESTAURANTS = [
@@ -57,7 +58,7 @@ export const apiClient = {
         return ALL_RESTAURANTS.find(r => r.id === id) || null;
     },
 
-    async createBooking(bookingData: any) {
+    async createBooking(bookingData: CreateBookingRequest) {
         try {
             const response = await axios.post(`${API_URL}/bookings`, {
                 ...bookingData

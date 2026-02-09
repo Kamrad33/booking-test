@@ -3,6 +3,7 @@ import { ITable } from '../types/booking';
 
 export const tableRepository = {
     async findFreeTables(
+        bookingId: string,
         restaurantId: string,
         seatCount: number,
         reservationStart: string,
@@ -11,27 +12,28 @@ export const tableRepository = {
         const query = `
             SELECT t.*
             FROM tables t
-            WHERE t.restaurant_id = $1
-                AND t.seat_count >= $2
+            WHERE t.restaurant_id = $2
+                AND t.seat_count >= $3
                 AND NOT EXISTS (
                     SELECT 1 FROM bookings b
                     WHERE b.table_id = t.id
-                        AND b.status IN ('CHECKING_AVAILABILITY', 'CONFIRMED')
-                        AND (b.reservation_start, b.reservation_end) OVERLAPS ($3::timestamp, $4::timestamp)
+                        AND b.status != 'REJECTED'
+                        AND (b.reservation_start, b.reservation_end) OVERLAPS ($4::timestamp, $5::timestamp)
                 )
                 AND NOT EXISTS (
                     SELECT 1 FROM bookings b
                     WHERE b.table_id IS NULL
-                        AND b.restaurant_id = $1
-                        AND b.status IN ('CHECKING_AVAILABILITY', 'CONFIRMED')
+                        AND b.id != $1
+                        AND b.restaurant_id = $2
+                        AND b.status != 'REJECTED'
                         AND b.guest_count <= t.seat_count
-                        AND (b.reservation_start, b.reservation_end) OVERLAPS ($3::timestamp, $4::timestamp)
+                        AND (b.reservation_start, b.reservation_end) OVERLAPS ($4::timestamp, $5::timestamp)
                 )
             ORDER BY t.seat_count ASC
         `;
-        console.log('reservationStart', reservationStart, reservationEnd);
         
         const result = await pool.query(query, [
+            bookingId,
             restaurantId,
             seatCount,
             reservationStart,
@@ -39,7 +41,7 @@ export const tableRepository = {
         ]);
 
         let tables: ITable[] = [];
-
+        
         if (!!result.rows) {
             tables = result.rows.map((table) => {
                 return {

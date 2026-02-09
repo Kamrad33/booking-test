@@ -1,6 +1,7 @@
 import { publishBookingCreated } from '../kafka/producer';
 import { bookingRepository } from '../repositories/bookingRepository';
 import { CreateBookingRequest, CreateBookingResponse } from '../types/booking';
+import { transformToLocalTime } from '../utils/helpers';
 
 export const bookingService = {
     async createBooking(request: CreateBookingRequest): Promise<CreateBookingResponse> {
@@ -28,16 +29,12 @@ export const bookingService = {
             reservationEnd: endDate,
         });
         
-
-        console.log(startDate, endDate, '  ', defaultEndDate);
-        console.log(booking);
-        
         await publishBookingCreated({
             bookingId: booking.id,
             restaurantId: booking.restaurantId,
             guestCount: booking.guestCount,
-            reservationStart: booking.reservationStart,
-            reservationEnd: booking.reservationEnd,
+            reservationStart: transformToLocalTime(booking.reservationStart),   // абсолютное время бронирования
+            reservationEnd: transformToLocalTime(booking.reservationStart),     // абсолютное время бронирования
         });
 
         return {

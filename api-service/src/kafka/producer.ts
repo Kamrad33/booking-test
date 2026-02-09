@@ -27,8 +27,8 @@ export const publishBookingCreated = async (event: BookingCreatedEventDTO): Prom
         bookingId: event.bookingId,
         restaurantId: event.restaurantId,
         guestCount: event.guestCount,
-        reservationStart: event.reservationStart.toISOString(),
-        reservationEnd: event.reservationEnd.toISOString(), 
+        reservationStart: event.reservationStart,
+        reservationEnd: event.reservationEnd, 
         timestamp: new Date().toISOString()
     };
     
