@@ -4,21 +4,9 @@ import { CreateBookingRequest } from '../types/booking';
 
 // Заглушки ресторанов для тестов
 const ALL_RESTAURANTS = [
-    { id: '941f0826-bc56-49f3-af01-8635c042efe2', name: '🍝 Итальянский ресторан', description: 'Паста, пицца и вино' },
-    { id: '2', name: '🍣 Суши-бар', description: 'Свежие суши и роллы' },
-    { id: '3', name: '🥩 Стейк-хаус', description: 'Мясо и гриль' },
-    { id: '4', name: '🌯 Кальянная', description: 'Кальяны и восточная кухня' },
-    { id: '5', name: '🍔 Бургерная', description: 'Лучшие бургеры в городе' },
-    { id: '6', name: '🥗 Веган-кафе', description: 'Здоровая еда' },
-    { id: '7', name: '🍕 Пиццерия', description: 'Дровяная печь, тонкое тесто' },
-    { id: '8', name: '☕ Кофейня', description: 'Свежая обжарка, авторский кофе' },
-    { id: '9', name: '🍺 Паб', description: 'Крафтовое пиво и закуски' },
-    { id: '10', name: '🍰 Кондитерская', description: 'Домашние десерты' },
-    { id: '11', name: '🌮 Мексиканский ресторан', description: 'Тако, буррито, кесадильи' },
-    { id: '12', name: '🥘 Грузинский ресторан', description: 'Хачапури, хинкали' },
-    { id: '13', name: '🍤 Рыбный ресторан', description: 'Свежие морепродукты' },
-    { id: '14', name: '🥪 Сэндвич-бар', description: 'Сэндвичи на любой вкус' },
-    { id: '15', name: '🍖 Бразильский стейк-хаус', description: 'Шашлыки на шпажках' }
+    { id: '941f0826-bc56-49f3-af01-8635c042efe2', name: 'Макдак', description: 'Вкусно и точка' },
+    { id: '74f888ee-77d9-4e23-ad2c-3960d4d2be91', name: 'Бургер кинг', description: 'Невкусно и запятая' },
+    { id: '17c30a23-a8d7-49ed-abcd-3364f7971fe0', name: 'КФС', description: 'Нормально' },
 ];
 
 export const apiClient = {
