@@ -15,6 +15,8 @@ services:
       interval: 5s
       timeout: 5s
       retries: 5
+    networks:
+      - booking-network
 
   pgadmin:
     image: dpage/pgadmin4
@@ -26,6 +28,8 @@ services:
       - "5050:80"
     depends_on:
       - postgres
+    networks:
+      - booking-network
 
   zookeeper:
     image: confluentinc/cp-zookeeper:7.4.0
@@ -35,6 +39,8 @@ services:
       ZOOKEEPER_TICK_TIME: 2000
     ports:
       - "2181:2181"
+    networks:
+      - booking-network
 
   kafka:
     image: confluentinc/cp-kafka:7.4.0
@@ -51,6 +57,8 @@ services:
     ports:
       - "9092:9092"
       - "29092:29092"
+    networks:
+      - booking-network
 
   kafdrop:
     image: obsidiandynamics/kafdrop:latest
@@ -63,6 +71,74 @@ services:
       SERVER_SERVLET_CONTEXTPATH: "/"
     ports:
       - "9000:9000"
+    networks:
+      - booking-network
+
+  api-service:
+    build:
+      context: ./api-service
+      dockerfile: Dockerfile
+    container_name: booking-api
+    env_file:
+      - api-service/.env
+    ports:
+      - "3000:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_started
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:3000/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - booking-network
+    restart: unless-stopped
+
+  booking-service:
+    build:
+      context: ./booking-service
+      dockerfile: Dockerfile
+    container_name: booking-service
+    env_file:
+      - booking-service/.env
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_started
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h postgres -U root -d booking_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - booking-network
+    restart: unless-stopped
+
+  telegram-bot-service:
+    build:
+      context: ./telegram-bot-service
+      dockerfile: Dockerfile
+    container_name: booking-telegram-bot
+    env_file:
+      - telegram-bot-service/.env
+    depends_on:
+      api-service:
+        condition: service_healthy
+      kafka:
+        condition: service_started
+    networks:
+      - booking-network
+    restart: unless-stopped
+
+networks:
+  booking-network:
+    driver: bridge
 
 volumes:
   postgres_data:

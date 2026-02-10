@@ -1,0 +1,15 @@
+# This file is used for development to rebuild images
+# Run: docker-compose -f docker-compose.yml -f docker-compose.override.yml up --build
+
+services:
+  api-service:
+    volumes:
+      - ./api-service/src:/app/src:ro
+
+  booking-service:
+    volumes:
+      - ./booking-service/src:/app/src:ro
+
+  telegram-bot-service:
+    volumes:
+      - ./telegram-bot-service/src:/app/src:ro
